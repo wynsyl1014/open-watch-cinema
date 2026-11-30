@@ -24,7 +24,7 @@ test('cinema shell keeps the screen full-width when the internal drawer is close
   assert.ok(sidebarIndex > playerIndex, 'drawer sits beside the player inside the playback card');
   assert.ok(nowPlayingIndex > sidebarIndex, 'bottom playback row follows the player and drawer markup');
   assert.match(css, /\.cinema-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)\s+0;/);
-  assert.match(css, /\.cinema-workspace\.sidebar-open\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)\s+min\(var\(--drawer-width\),\s*34%\);/);
+  assert.match(css, /\.cinema-workspace\.sidebar-open\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)\s+min\(var\(--room-column-width, var\(--drawer-width\)\),\s*34%\);/);
   assert.match(css, /\.now-playing-row\s*\{[\s\S]*?grid-column:\s*1;/);
   assert.match(css, /\.room-sidebar\s*\{[^}]*grid-row:\s*1\s*\/\s*-1;/);
   assert.match(css, /\.room-sidebar\s*\{[\s\S]*?position:\s*absolute;[\s\S]*?top:\s*0;[\s\S]*?bottom:\s*0;/);
@@ -435,9 +435,11 @@ test('wide screens switch between a library wing, a room wing, and a centered fo
   assert.match(css, /@media \(min-width: 1480px\) and \(min-height: 700px\)/);
   assert.match(css, /--browse-wing-width:\s*clamp\(340px, 22vw, 410px\);/);
   assert.match(css, /\.cinema-page\s*\{[\s\S]*?display:\s*grid;[\s\S]*?grid-template-columns:/);
-  assert.match(css, /\.cinema-page:has\(\.cinema-workspace\.sidebar-open\) \.cinema-workspace,\s*\.cinema-page:has\(\.cinema-workspace\.sidebar-open\) \.library-section\s*\{[\s\S]*?max-width:\s*min\(/);
-  assert.match(activityCss, /\.cinema-page:has\(\.cinema-workspace\.sidebar-open\) #aiActivityPanel\s*\{[\s\S]*?max-width:\s*min\(/);
-  assert.match(css, /@media \(min-width: 1480px\) and \(min-height: 700px\)[\s\S]*?\.cinema-workspace\s*\{[^}]*transition:\s*none;/);
+  assert.match(css, /@media \(width > 900px\)\s*\{\s*\.cinema-page:has\(\.cinema-workspace\.sidebar-open:not\(:fullscreen\)\)\s*\{[^}]*--cinema-panel-max-width:\s*calc\(var\(--cinema-max-width\) \+ var\(--drawer-width\)\)/);
+  for (const [sheet, selector] of [[css, '.cinema-workspace'], [css, '.library-section'], [activityCss, '#aiActivityPanel']]) {
+    const rule = sheet.split(selector + ' {')[1].split('}')[0];
+    assert.ok(rule.includes('max-width: var(--cinema-panel-max-width)'), selector + ' shares the available room width');
+  }
   assert.match(css, /@media \(min-width: 1480px\) and \(min-height: 700px\)[\s\S]*?\.room-sidebar\s*\{[\s\S]*?will-change:\s*transform, opacity;[\s\S]*?transform 190ms/);
   assert.match(css, /\.cinema-page:not\(:has\(\.room-state\.active, \.room-state\.archived\)\):not\(:has\(\.cinema-workspace\.sidebar-open\)\) \.library-section\s*\{[\s\S]*?position:\s*absolute;[\s\S]*?grid-column:\s*2;[\s\S]*?grid-row:\s*2;[\s\S]*?height:\s*var\(--cinema-workspace-height, auto\);[\s\S]*?max-height:\s*var\(--cinema-workspace-height, none\);/);
   assert.match(css, /\.cinema-page:not\(:has\(\.room-state\.active, \.room-state\.archived\)\):not\(:has\(\.cinema-workspace\.sidebar-open\)\) \.media-strip\s*\{[\s\S]*?grid-auto-flow:\s*row;[\s\S]*?grid-auto-rows:\s*max-content;[\s\S]*?overflow-y:\s*auto;/);

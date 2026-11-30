@@ -121,7 +121,7 @@
 #aiActivityPanel {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--cinema-max-width);
+  max-width: var(--cinema-panel-max-width);
   min-width: 0;
   margin: 14px auto 0;
   padding: 0;
@@ -466,14 +466,6 @@
     grid-row: 3;
     grid-column: 1 / -1;
     justify-self: center;
-  }
-
-  .cinema-page:has(.cinema-workspace.sidebar-open) #aiActivityPanel {
-    width: 100%;
-    max-width: min(
-      calc(var(--cinema-max-width) + var(--browse-wing-width) + var(--hybrid-gap)),
-      calc(100vw - var(--page-gutter) - var(--page-gutter))
-    );
   }
 
   .cinema-page:has(#aiActivityPanel:not([hidden])):is(

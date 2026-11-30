@@ -111,10 +111,10 @@ body {
     radial-gradient(ellipse at 15% 8%, rgba(129, 178, 214, 0.14), transparent 38%),
     radial-gradient(ellipse at 12% 14%, rgba(92, 166, 224, 0.18), transparent 40%),
     radial-gradient(ellipse at 85% 6%, rgba(182, 212, 245, 0.2), transparent 36%),
-    radial-gradient(ellipse at 91% 38%, rgba(138, 118, 206, 0.155), transparent 36%),
+    radial-gradient(ellipse at 91% 38%, rgba(143, 135, 180, 0.135), transparent 36%),
     radial-gradient(ellipse at 9% 68%, rgba(83, 150, 168, 0.16), transparent 34%),
     radial-gradient(ellipse at 74% 88%, rgba(110, 152, 212, 0.115), transparent 38%),
-    linear-gradient(122deg, rgba(84, 144, 194, 0.085), transparent 30% 66%, rgba(144, 126, 204, 0.085)),
+    linear-gradient(122deg, rgba(84, 144, 194, 0.085), transparent 30% 66%, rgba(145, 139, 181, 0.075)),
     linear-gradient(180deg, #0b1322 0%, #060b16 54%, #03060d 100%);
   background-attachment: fixed;
 }
@@ -132,9 +132,9 @@ body::after {
 body::before {
   background:
     linear-gradient(112deg, transparent 0 8%, rgba(186, 218, 245, 0.055) 18%, rgba(108, 176, 224, 0.095) 25%, transparent 36%),
-    linear-gradient(72deg, transparent 0 54%, rgba(164, 146, 218, 0.085) 65%, rgba(83, 150, 168, 0.075) 72%, transparent 82%),
+    linear-gradient(72deg, transparent 0 54%, rgba(164, 155, 193, 0.075) 65%, rgba(83, 150, 168, 0.075) 72%, transparent 82%),
     radial-gradient(ellipse at 50% 16%, rgba(214, 232, 248, 0.065), transparent 56%),
-    radial-gradient(ellipse at 50% 92%, rgba(126, 114, 186, 0.06), transparent 52%),
+    radial-gradient(ellipse at 50% 92%, rgba(130, 124, 161, 0.055), transparent 52%),
     linear-gradient(90deg, rgba(0, 0, 0, 0.36), transparent 16%, transparent 84%, rgba(0, 0, 0, 0.36));
   filter: blur(20px);
   opacity: 0.88;
@@ -161,6 +161,7 @@ footer {
 }
 
 .cinema-page {
+  --cinema-panel-max-width: var(--cinema-max-width);
   isolation: isolate;
   width: 100%;
   padding: 12px var(--page-gutter) 56px;
@@ -197,7 +198,7 @@ footer {
   background:
     radial-gradient(ellipse at 14% 16%, rgba(118, 184, 232, 0.17), transparent 38%),
     radial-gradient(ellipse at 80% 10%, rgba(204, 224, 246, 0.14), transparent 36%),
-    radial-gradient(ellipse at 90% 48%, rgba(146, 130, 210, 0.14), transparent 38%),
+    radial-gradient(ellipse at 90% 48%, rgba(148, 142, 184, 0.12), transparent 38%),
     radial-gradient(ellipse at 10% 74%, rgba(83, 150, 168, 0.13), transparent 38%),
     radial-gradient(ellipse at 58% 92%, rgba(108, 158, 212, 0.105), transparent 44%);
   filter: blur(48px);
@@ -532,7 +533,7 @@ a:focus-visible {
   isolation: isolate;
   display: grid;
   width: 100%;
-  max-width: var(--cinema-max-width);
+  max-width: var(--cinema-panel-max-width);
   grid-template-columns: minmax(0, 1fr) 0;
   grid-template-rows: auto auto;
   margin: 0 auto;
@@ -549,7 +550,6 @@ a:focus-visible {
     0 34px 100px rgba(0, 4, 15, 0.72),
     0 0 60px rgba(96, 158, 212, 0.09),
     0 0 92px rgba(140, 126, 200, 0.07);
-  transition: grid-template-columns 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cinema-workspace::after {
@@ -567,7 +567,7 @@ a:focus-visible {
 }
 
 .cinema-workspace.sidebar-open {
-  grid-template-columns: minmax(0, 1fr) min(var(--drawer-width), 34%);
+  grid-template-columns: minmax(0, 1fr) min(var(--room-column-width, var(--drawer-width)), 34%);
 }
 
 .player-shell {
@@ -2990,7 +2990,7 @@ button.icon-tool-button,
   position: relative;
   isolation: isolate;
   width: 100%;
-  max-width: var(--cinema-max-width);
+  max-width: var(--cinema-panel-max-width);
   margin: 26px auto 0;
   padding: 18px 18px 16px;
   overflow: hidden;
@@ -5174,6 +5174,15 @@ footer::before {
   }
 }
 
+/* Let a docked chat use the margins before taking width from the film. */
+@media (width > 900px) {
+  .cinema-page:has(.cinema-workspace.sidebar-open:not(:fullscreen)) {
+    --cinema-panel-max-width: calc(var(--cinema-max-width) + var(--drawer-width));
+    --room-column-width: clamp(296px, calc(100% - var(--cinema-max-width)), var(--drawer-width));
+    padding-inline: 16px;
+  }
+}
+
 /* Adaptive wide-screen cinema — library wing, room wing, focus screen */
 @media (min-width: 1480px) and (min-height: 700px) {
   :root {
@@ -5203,7 +5212,6 @@ footer::before {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
-    transition: none;
   }
 
   .library-section {
@@ -5212,13 +5220,8 @@ footer::before {
     justify-self: center;
   }
 
-  .cinema-page:has(.cinema-workspace.sidebar-open) .cinema-workspace,
-  .cinema-page:has(.cinema-workspace.sidebar-open) .library-section {
-    width: 100%;
-    max-width: min(
-      calc(var(--cinema-max-width) + var(--browse-wing-width) + var(--hybrid-gap)),
-      calc(100vw - var(--page-gutter) - var(--page-gutter))
-    );
+  .cinema-page:has(.cinema-workspace.sidebar-open) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .room-sidebar {
