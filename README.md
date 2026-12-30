@@ -8,6 +8,8 @@ Open Watch Cinema 是一座跑在你自己电脑上的本地影院，支持 Wind
 
 ![本地私人影院，和 AI 一起看电影](docs/观影须知/images/showcase/01-watch-together.jpg)
 
+![影院皮肤 · 糖果放映室、月光与胶片、沙丘和阿登庄园](docs/观影须知/images/showcase/01-cinema-themes.jpg)
+
 | | |
 | --- | --- |
 | ![智能筛选分镜与本地声音描述](docs/观影须知/images/showcase/02-picture-and-sound.jpg) | ![共用的观影小本本](docs/观影须知/images/showcase/03-shared-notebook.jpg) |
