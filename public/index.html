@@ -6,8 +6,10 @@
   <meta name="color-scheme" content="dark">
   <title>Open Watch Cinema</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/playback-controls.css">
   <link rel="stylesheet" href="/notebook.css">
   <link rel="stylesheet" href="/ai-activity.css">
+  <link rel="stylesheet" href="/theme-switcher.css">
 </head>
 <body>
   <main class="cinema-page">
@@ -28,6 +30,30 @@
               <span class="placeholder-icon" aria-hidden="true">▶</span>
               <strong lang="en">The screen is waiting</strong>
               <small lang="en">Choose a film from the strip below.</small>
+            </div>
+
+            <div id="playbackControls" role="group" aria-label="影片播放控制" aria-live="off" hidden>
+              <div class="playback-scale">
+                <input type="range" aria-label="影片进度" min="0" step="0.01">
+              </div>
+              <div class="playback-keys">
+                <button type="button" data-playback-action="play" aria-label="播放"></button>
+                <button type="button" data-playback-action="back" aria-label="后退 5 秒"></button>
+                <button type="button" data-playback-action="next" aria-label="前进 5 秒"></button>
+                <time></time><i aria-hidden="true">/</i><time></time><span aria-hidden="true"></span>
+                <button type="button" data-playback-action="sound" aria-label="静音"></button>
+                <input type="range" aria-label="音量" min="0" max="1" step="0.01">
+                <select aria-label="播放倍速" title="播放倍速">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="1.75">1.75×</option>
+                  <option value="2">2×</option>
+                </select>
+                <button type="button" data-playback-action="frame" aria-label="截取当前帧"></button>
+              </div>
             </div>
 
             <div class="screen-actions" id="screenActions">
@@ -293,7 +319,18 @@
         </div>
       </div>
       <div id="interactionPopover" class="interaction-popover" popover role="group" aria-label="观影互动" lang="zh-CN"></div>
-      <div id="quickMessagePopover" class="interaction-popover quick-message-popover" popover role="group" aria-label="快捷消息" lang="zh-CN"></div>
+      <div id="quickMessagePopover" class="interaction-popover quick-message-popover" popover role="group" aria-label="快捷消息" lang="zh-CN">
+        <div class="quick-message-popover-list"></div>
+        <div class="quick-message-popover-foot">
+          <div id="letterboxTools" hidden>
+            <button type="button" data-playback-action="frame" aria-label="截取当前帧"></button>
+            <button type="button" data-playback-action="attach" aria-label="选择本机图片"></button>
+            <small>本地预览</small>
+            <input type="file" accept="image/*" hidden>
+          </div>
+          <button type="button" class="quick-message-manage-link">管理快捷消息…</button>
+        </div>
+      </div>
     </section>
 
     <section id="aiActivityPanel" aria-labelledby="aiActivityTitle" lang="zh-CN" hidden>
@@ -517,6 +554,13 @@
         </section>
       </section>
       <section id="settingsViewing" class="cinema-settings-page" aria-label="观影准备" hidden>
+        <div class="settings-card settings-group">
+          <h3 class="settings-group-title">播放器</h3>
+          <label class="viewing-cadence-label settings-check-label" for="nativePlaybackControls">
+            <span><input id="nativePlaybackControls" type="checkbox"> 使用浏览器原生播放器控件</span>
+            <small>关闭时，播放条跟随影院主题。切换立即生效，选择保存在当前浏览器。</small>
+          </label>
+        </div>
         <form class="viewing-settings-form" id="viewingSettingsForm">
           <fieldset class="viewing-settings-fields" id="viewingSettingsFields" aria-label="观影设置选项" disabled>
             <div class="settings-card settings-group">
@@ -1101,6 +1145,7 @@
     Open Watch Cinema · Keep the lights low and the room close.
   </footer>
 
+  <script type="module" src="/playback-controls.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

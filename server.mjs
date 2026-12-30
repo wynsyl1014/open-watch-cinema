@@ -1,4 +1,5 @@
 import { migrateCinemaRecords, migrateModels, removeEmptyDirectory } from './src/storage/local-layout.mjs';
+import { createThemeRoutes } from './src/themes/index.mjs';
 import { imageSettingsForMode } from './src/visuals/image-settings.mjs';
 import { aiProfileSettings, updateAiProfileSettings, participantProfile, resolveActor, setParticipantName } from './src/storage/participants.mjs';
 import { createAiActivity } from './src/delivery/ai-activity.mjs';
@@ -96,6 +97,10 @@ const STATIC_FILES = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
+  ['/letterbox.js', ['letterbox.js', 'text/javascript; charset=utf-8']],
+  ['/theme-manager.js', ['theme-manager.js', 'text/javascript; charset=utf-8']],
+  ['/theme-switcher.css', ['theme-switcher.css', 'text/css; charset=utf-8']],
+  ['/theme-guide.md', ['../docs/开发须知/主题包开发说明.md', 'text/plain; charset=utf-8']],
   ['/viewing-guide.md', ['../docs/观影须知/观影指南.md', 'text/markdown; charset=utf-8']],
   ['/collection-folder.svg', ['collection-folder.svg', 'image/svg+xml']],
   ['/library-shelf.js', ['library-shelf.js', 'text/javascript; charset=utf-8']],
@@ -111,6 +116,8 @@ const STATIC_FILES = new Map([
   ['/notebook-window.js', ['notebook-window.js', 'text/javascript; charset=utf-8']],
   ['/notebook-graph.js', ['notebook-graph.js', 'text/javascript; charset=utf-8']],
   ['/notebook.css', ['notebook.css', 'text/css; charset=utf-8']],
+  ['/playback-controls.js', ['playback-controls.js', 'text/javascript; charset=utf-8']],
+  ['/playback-controls.css', ['playback-controls.css', 'text/css; charset=utf-8']],
   ['/playback-sync.js', ['playback-sync.js', 'text/javascript; charset=utf-8']],
   ['/film-subtitle-settings.js', ['film-subtitle-settings.js', 'text/javascript; charset=utf-8']],
   ['/skip-settings.js', ['skip-settings.js', 'text/javascript; charset=utf-8']],
@@ -251,6 +258,11 @@ let scanInProgress = null;
 // Handlers return true only when they own the request, including streamed responses.
 // Every group uses this application's single database, media index and job registries.
 const routeGroups = [
+  createThemeRoutes({
+    publicRoot: PUBLIC_ROOT, dataRoot: LOCAL_DATA_ROOT, sendJson, readJsonBody, localLibraryRequest,
+    directory: process.env.OWC_THEME_STORE_DIR || (existsSync(resolve(ROOT, '.theme-store')) ? resolve(ROOT, '.theme-store') : null),
+    changed: () => roomEvents.publish('themes')
+  }),
   handleAiActivityRoutes,
   handleSystemRoutes,
   handleMediaRoutes,

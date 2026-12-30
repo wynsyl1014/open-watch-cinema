@@ -1,5 +1,6 @@
 # User-owned runtime data stays local.
 local-data/*
+/.theme-store
 
 # Keep the documented media drop folder in the published repository,
 # but never publish the user's actual videos.

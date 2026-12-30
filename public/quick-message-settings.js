@@ -97,8 +97,8 @@ export function createQuickMessageSettings({
 
   function renderPopover() {
     if (!popover) return;
-    const list = document.createElement('div');
-    list.className = 'quick-message-popover-list';
+    const list = popover.querySelector('.quick-message-popover-list');
+    list.replaceChildren();
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'quick-message-popover-empty';
@@ -119,20 +119,6 @@ export function createQuickMessageSettings({
         list.append(btn);
       }
     }
-
-    const foot = document.createElement('div');
-    foot.className = 'quick-message-popover-foot';
-    const manageBtn = document.createElement('button');
-    manageBtn.type = 'button';
-    manageBtn.className = 'quick-message-manage-link';
-    manageBtn.textContent = '管理快捷消息…';
-    manageBtn.addEventListener('click', () => {
-      closePopover();
-      onOpenSettings?.();
-    });
-    foot.append(manageBtn);
-
-    popover.replaceChildren(list, foot);
   }
 
   function isDefaultModified(item) {
@@ -372,6 +358,10 @@ export function createQuickMessageSettings({
   }
 
   if (popover) {
+    popover.querySelector('.quick-message-manage-link').addEventListener('click', () => {
+      closePopover();
+      onOpenSettings?.();
+    });
     for (const pair of triggers) {
       pair.button.addEventListener('click', () => {
         activeTriggerPair = pair;

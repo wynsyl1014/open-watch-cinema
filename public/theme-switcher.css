@@ -1,0 +1,101 @@
+/* The settings button uses the active skin's own palette. */
+#themeButton {
+  margin-left:auto; display:flex; align-items:center; justify-content:center; gap:7px;
+  width:auto; padding:0 12px; font:500 13px var(--font-sans); border-radius:var(--radius-control);
+}
+#themeButton span {
+  width:13px; height:13px; border:1px solid var(--line-hover); border-radius:50%;
+}
+#themeDialog {
+  width:min(848px,calc(100vw - 28px)); max-height:calc(100dvh - 36px);
+  padding:28px 30px 24px; border:1px solid var(--line-strong); border-radius:var(--radius-dialog);
+  background:radial-gradient(ellipse at 8% 0%,#90c1ec18,transparent 60%),var(--panel);
+  color:var(--ink); font:14px/1.55 var(--font-sans);
+  box-shadow:inset 0 1px #ebf5ff30,0 30px 90px #0008; overflow:auto; overscroll-behavior:contain;
+}
+#themeDialog::backdrop { background:#020914af; backdrop-filter:blur(9px); }
+#themeDialog :is(header,.theme-import,.theme-row,.skin-actions,#themeWelcome) {
+  display:flex;align-items:center;gap:10px;
+}
+#themeDialog header div {margin-right:auto}
+#themeDialog header small {
+  display:block;font:600 10px/1.5 var(--font-sans);color:var(--mint-light);
+  letter-spacing:.24em;
+}
+#themeDialog h2 {margin:5px 0 0; font:600 25px/1.4 var(--font-serif);letter-spacing:.06em;color:var(--ink-strong)}
+#themeDialog button {
+  cursor:pointer; font:500 13px/1.5 var(--font-sans); color:inherit;
+  border:1px solid var(--line-strong); background:var(--control-bg);
+  border-radius:var(--radius-control); padding:7px 15px; white-space:nowrap;
+}
+#themeDialog header button {
+  display:grid;place-items:center;border-radius:50%;width:32px;height:32px;padding:0;background:none;
+}
+#themeDialog #themeClose {font-size:22px;font-weight:300;line-height:1}
+#themeDialog :is(summary,p,.theme-remove,.theme-import span,.skin-card small,.skin-card .skin-actions) {
+  color:var(--silver-muted);font-size:13px;
+}
+#themeIntro {margin:6px 0 21px}
+#themeCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+#themeDialog:has(.skin-card:nth-child(4)) {width:min(1100px,calc(100vw - 32px))}
+#themeDialog .skin-card {
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  background:var(--panel-elevated);color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--radius-card);box-shadow:var(--inner-glint);
+}
+#themeDialog label.skin-card {cursor:pointer}
+#themeDialog label.skin-card:hover {border-color:var(--line-hover)}
+#themeDialog .skin-card:has(input:checked,[aria-pressed=true]) {
+  border-color:var(--mint-light);box-shadow:0 0 0 1px var(--mint-light);background:var(--control-bg-active)
+}
+#themeDialog .skin-card:focus-within {outline:2px solid var(--blue-bright);outline-offset:3px}
+#themeDialog .skin-card img {display:block;width:100%;aspect-ratio:5/3;object-fit:cover}
+#themeDialog .skin-card>div {padding:14px 16px 10px;overflow-wrap:anywhere}
+#themeDialog .skin-card strong {font:600 18px/1.4 var(--font-serif);color:var(--ink-strong);letter-spacing:.05em}
+#themeDialog .skin-card small {display:block;margin-top:4px;font-size:12px}
+#themeDialog .skin-card .skin-actions {
+  margin:auto 0 0;padding:4px 16px 15px;justify-content:space-between;
+  font:500 12px/1.4 var(--font-sans);font-variant-numeric:tabular-nums;
+}
+#themeDialog .skin-card input {accent-color:var(--mint-light);width:19px;height:19px;margin:0;cursor:pointer}
+#themeDialog button.skin-use, #themeDialog button.skin-download {color:var(--ink);min-width:75px;padding:6px 14px}
+#themeDialog button[aria-pressed=true] {
+  color:var(--mint-light);background:transparent;border-color:transparent;cursor:default;
+}
+#themeDialog button.theme-remove {border-color:transparent;background:none;padding:5px 6px}
+#themeDialog #themeInstall {background:var(--cta-gradient);color:#101a2d;border-color:transparent;font-weight:650}
+#themeDialog button:disabled:not([aria-pressed=true]) {cursor:default;opacity:.5}
+#themeDialog button:hover:not(:disabled) {background:var(--control-bg-active);border-color:var(--line-hover)}
+#themeDialog #themeInstall:hover:not(:disabled) {background:var(--cta-gradient-hover)}
+#themeDialog #themeNotice {font-size:13px;color:var(--amber-light);overflow-wrap:anywhere}
+#themeNotice:not(:empty) {margin:14px 0 0}
+#themeDialog #themeWelcome {
+  flex-wrap:wrap;margin-top:23px;border-top:1px solid var(--line);padding-top:18px;
+}
+#themeTotal {margin-right:auto;color:var(--silver);font-size:13px}
+#themeList {display:grid;gap:6px;margin:18px 0 12px}
+#themeList .theme-row {padding:7px 0 11px;border-bottom:1px solid var(--line)}
+#themeList strong {flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+#themeList .theme-swatch {display:flex;width:42px;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+#themeList .theme-swatch i {flex:1}
+#themeDialog details {margin-top:14px}
+#themeDialog summary {cursor:pointer;width:fit-content}
+#themeDialog a {font-size:13px;color:var(--silver)}
+@media (max-width:959px) {
+  #themeDialog {padding:19px 16px}
+  #themeDialog h2 {font-size:20px}
+  #themeDialog #themeIntro {font-size:12px;margin-bottom:12px}
+  #themeCards {grid-template-columns:repeat(auto-fit,minmax(min(100%,308px),1fr));gap:10px}
+  #themeDialog .skin-card {display:grid;grid-template-columns:min(34%,150px) 1fr;grid-template-rows:auto 1fr}
+  #themeDialog .skin-card img {height:100%;grid-row:1/3;object-fit:cover}
+  #themeDialog .skin-card>div {padding:9px 12px 4px}
+  #themeDialog .skin-card strong {font-size:16px}
+  #themeDialog .skin-card small {font-size:11px;margin-top:1px}
+  #themeDialog .skin-card .skin-actions {padding:3px 12px 9px}
+  #themeDialog .skin-card .skin-actions button {padding:4px 9px;min-width:0}
+  #themeDialog #themeWelcome {margin-top:15px;padding-top:12px;justify-content:flex-end}
+  #themeTotal {width:100%;font-size:12px}
+  #themeDialog .theme-import {flex-wrap:wrap}
+  #themeDialog .theme-import span {font-size:11px}
+  #themeDialog button {padding:7px 11px}
+}

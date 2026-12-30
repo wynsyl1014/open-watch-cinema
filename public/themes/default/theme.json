@@ -1,0 +1,10 @@
+{
+  "id": "default",
+  "name": "基础外观",
+  "subtitle": "随影院提供 · 始终可用",
+  "author": "Open Watch Cinema",
+  "version": "1.0.0",
+  "mode": "dark",
+  "preview": ["#050811", "#132031", "#5396a8", "#9a91bd", "#c6d2de"],
+  "styles": []
+}

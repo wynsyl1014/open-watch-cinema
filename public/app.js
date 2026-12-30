@@ -1,3 +1,4 @@
+import { installThemes } from './theme-manager.js';
 import { createCleanupDialog } from './cleanup-dialog.js';
 import { createLibraryShelf } from './library-shelf.js';
 import { createFilmSubtitleSettings, createSubtitlePreferences, subtitleJobSummary } from './film-subtitle-settings.js';
@@ -564,7 +565,7 @@ function applyViewingCadence(settings) {
   aiConnect.syncInterval();
 }
 
-async function loadViewingCadence({ promptInitial = false } = {}) {
+async function loadViewingCadence() {
   if (viewingSettingsSaving) return viewingSettings;
   const request = ++viewingSettingsRequest;
   viewingSettingsLoading = true;
@@ -580,10 +581,6 @@ async function loadViewingCadence({ promptInitial = false } = {}) {
     setViewingSettingsStatus(settings.configured
       ? '已读取保存的设置。修改后点击“保存设置”生效。'
       : '先选择起步缓冲，保存后就可以准备一起看。');
-    if (promptInitial && !settings.configured && !viewingSettingsDialog.open) {
-      showSettingsPage('viewing');
-      viewingSettingsDialog.showModal();
-    }
     return settings;
   } catch (error) {
     if (request !== viewingSettingsRequest) return null;
@@ -3132,7 +3129,10 @@ function connectMessageEvents() {
   let connectedBefore = false;
   messageEvents.onopen = () => {
     messageEventsConnected = true;
-    if (connectedBefore) void refreshLibrary();
+    if (connectedBefore) {
+      void refreshLibrary();
+      window.dispatchEvent(new Event('cinema-themes'));
+    }
     connectedBefore = true;
     aiActivity.notify();
     void refreshAutomaticViewingSettings();
@@ -3148,6 +3148,10 @@ function connectMessageEvents() {
   messageEvents.onmessage = (event) => {
     let notification;
     try { notification = JSON.parse(event.data); } catch { return; }
+    if (notification.type === 'themes') {
+      window.dispatchEvent(new Event('cinema-themes'));
+      return;
+    }
     if (notification.type === 'watch-bridge-playback') return;
     if (notification.type === 'watch-bridge-settings') {
       void refreshAutomaticViewingSettings();
@@ -3495,14 +3499,14 @@ sidebarMessageInput.addEventListener('keydown', (event) => {
   }
 });
 
-fullscreenButton.addEventListener('click', async (event) => {
+fullscreenButton.addEventListener('click', async () => {
   try {
     if (document.fullscreenElement === cinemaWorkspace) await document.exitFullscreen();
     else await cinemaWorkspace.requestFullscreen();
   } catch (error) {
     setPlayerNotice(`无法进入全屏：${error.message}`, true);
   } finally {
-    event.currentTarget.blur();
+    fullscreenButton.blur();
   }
 });
 
@@ -3616,13 +3620,24 @@ if ('ResizeObserver' in window) {
   libraryHeightObserver.observe(cinemaWorkspace);
 }
 syncLibraryBrowseHeight();
+const cinemaThemes = installThemes();
 await refreshViewerName().catch(error => console.warn('Cinema name unavailable:', error));
 await refreshInteractionSettings().catch((error) => console.warn('Interaction settings unavailable:', error));
 await quickMessages.refresh().catch((error) => console.warn('Quick messages unavailable:', error));
 await refreshLibrary();
-await loadViewingCadence({ promptInitial: !currentItems.some(item => item.aiPackage?.needsStoryboardUpgrade) })
+const initialViewing = await loadViewingCadence()
   .catch((error) => console.warn('Viewing settings unavailable:', error));
 await refreshRooms();
 
 // Receive settings updates even while no room is active.
 connectMessageEvents();
+
+// Offer skins before the initial viewing setup without stacking modal dialogs.
+if (!currentItems.some(item => item.aiPackage?.needsStoryboardUpgrade)) {
+  cinemaThemes.welcome(() => {
+    if (initialViewing && !initialViewing.configured && !document.querySelector('dialog[open]')) {
+      showSettingsPage('viewing');
+      viewingSettingsDialog.showModal();
+    }
+  });
+}
