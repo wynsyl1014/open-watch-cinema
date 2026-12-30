@@ -205,7 +205,7 @@ test('browsing only requests the catalog, then fetches just the chosen pack from
     return new Response(url.endsWith('/moon.zip') ? script.bytes : pink.bytes);
   } });
   const base = 'https://github.com/wynsyl1014/open-watch-cinema/releases/download/cinema-themes/';
-  const ids = ['moonlit-cinema', 'giedi-prime', 'bonbon-matinee', 'arden-manor'];
+  const ids = ['moonlit-cinema', 'giedi-prime', 'bonbon-matinee', 'arden-manor', 'nocturne-academy'];
   assert.deepEqual(store.cards.map(c => c.id), ids);
   assert.deepEqual((await store.refresh()).map(c => c.id), [...ids, 'moon']);
   await assert.rejects(store.download('../evil', pink.card.sha256), { status: 404 });
@@ -232,7 +232,7 @@ test('install one, add later without switching, remove and reinstall, then switc
   await mkdir(dir);
   await writeFile(join(dir, 'catalog.json'), JSON.stringify({ schema: 1, skins: [candy.card, moon.card] }));
   const local = await (await api('/catalog')).json();
-  assert.equal(local.skins.length, 4);
+  assert.deepEqual(local.skins.map(c => c.id), createSkinStore().cards.map(c => c.id));
   assert.equal(local.skins.find(item => item.id === candy.card.id).sha256, candy.card.sha256);
   await writeFile(join(dir, candy.card.id + '.zip'), candy.bytes);
   assert.equal((await install(candy, true)).status, 201);
